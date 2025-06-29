@@ -205,3 +205,25 @@ The document ID of the document to be updated
 
 #### documentobj
 The object to replace the currently saved document
+
+## deleteDocument
+
+### Function Signature
+```
+deleteDocument(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    document
+        @type('string')
+        @match(@raw('/^[0-9a-fA-F]{24}$/'))
+) -> <>
+```
+
+### Args
+
+#### collection
+The collection where the document is stored
+
+#### document
+The document ID of the document to be deleted
