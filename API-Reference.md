@@ -230,3 +230,36 @@ The collection where the document is stored
 
 #### document
 The document ID of the document to be deleted
+
+## createIndex
+
+### Function Signature
+```
+createIndex(
+    index
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    config
+        @type('object')
+        @keys(
+            @type('string')
+        )
+        @values(
+            @type('boolean')
+        )
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <>
+```
+
+### Args
+
+#### Index
+The index name
+
+#### config
+The config of the index. The object is the property name and the boolean representing if the property is required to be defined or not. All the properties in the config will be put into the index.
+
+#### collection
+The collection where the index should be stored.
