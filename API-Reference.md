@@ -263,3 +263,30 @@ The config of the index. The object is the property name and the boolean represe
 
 #### collection
 The collection where the index should be stored.
+
+## viewIndex
+
+### Function Signature
+```
+viewIndex(
+    index
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    pageNumber
+        @type('number')
+) -> <>
+```
+
+### Args
+
+#### index
+The index name
+
+#### collection
+The collection where the index should be stored.
+
+#### pageNumber
+The page number of the index fetched. The page number will give the next `process.env.PAGESIZE` number of index entries.
