@@ -2,6 +2,7 @@
 
 - Collections
     - [list](#list)
+    - [createCollection](#createcollection)
     - [listCollectionDocuments](#listcollectiondocuments)
     - [listCollectionIndexes](#listcollectionindexes)
     - [deleteCollection](#deletecollection)
@@ -33,6 +34,22 @@ list() -> <
 
 ### Return Value
 It returns a list of all the collections currently in the directory.
+
+## createCollection
+
+### Function Signature
+```
+createCollection(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <>
+```
+
+### Args
+
+#### collection
+The name of the collection
 
 ## listCollectionDocuments
 
