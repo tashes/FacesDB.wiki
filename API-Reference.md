@@ -18,6 +18,7 @@
 
 
 ## list
+
 ### Function Signature
 
 ```
@@ -59,3 +60,28 @@ _Required_
 
 ### Return Value
 Returns an array of document ids that are present in the collection.
+
+## listCollectionIndexes
+
+### Function Signature
+```
+listCollectionIndexes(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <
+    @type('array')
+    @each(
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    )
+>
+```
+
+#### collection
+The collection from which to list the indexes.
+
+_Required_
+
+### Return Value
+Returns an array of index names that are present in the collection.
