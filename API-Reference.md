@@ -170,3 +170,38 @@ The document id of the document in the collection.
 
 ### Return Value
 Returns the document object with the `_id` field.
+
+## putDocument
+
+### Function Signature
+```
+putDocument(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    document
+        @type('string')
+        @match(@raw('/^[0-9a-fA-F]{24}$/'))
+    documentobj
+        @type('object')
+        @keys(
+            @type('string')
+        )
+) -> <
+    @type('object')
+    @keys(
+        @type('string')
+    )
+>
+```
+
+### Args
+
+#### collection
+The collection where this document is stored
+
+#### document
+The document ID of the document to be updated
+
+#### documentobj
+The object to replace the currently saved document
