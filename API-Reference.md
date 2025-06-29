@@ -206,6 +206,9 @@ The document ID of the document to be updated
 #### documentobj
 The object to replace the currently saved document
 
+### Return Value
+Returns the document object with the _id field.
+
 ## deleteDocument
 
 ### Function Signature
