@@ -68,4 +68,4 @@ await deleteDocument("myCollection", "<document_id>");
 
 ## API Reference
 - Collections
-    - [list]()
+    - [list](./list.md)
