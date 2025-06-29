@@ -277,7 +277,16 @@ viewIndex(
         @match(@raw('/^[a-z]{1,16}$/'))
     pageNumber
         @type('number')
-) -> <>
+) -> <
+    @type('array')
+    @each(
+        @type('object')
+        @keys(
+            @type('string')
+            @required(@raw('[ "_id" ]'))
+        )
+    )
+>
 ```
 
 ### Args
@@ -290,3 +299,63 @@ The collection where the index should be stored.
 
 #### pageNumber
 The page number of the index fetched. The page number will give the next `process.env.PAGESIZE` number of index entries.
+
+_Optional_
+
+### Return Value
+An array of index entries at a page number.
+
+## viewIndexConfig
+
+### Function Signature
+```
+viewIndexConfig(
+    index
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <
+    @type('object')
+    @keys(
+        @type('string')
+    )
+    @values(
+        @type('boolean')
+    )
+>
+```
+
+### Args
+
+#### index
+The index name.
+
+#### collection
+The collection name where the index is stored.
+
+### Return Value
+Returns the config of the index.
+
+## deleteIndex
+
+### Function Signature
+```
+deleteIndex(
+    index
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <>
+```
+
+### Args
+
+#### index
+The index name to be deleted.
+
+#### collection
+The collection where the index is stored.
