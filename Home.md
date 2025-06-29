@@ -69,7 +69,7 @@ await deleteDocument("myCollection", "<document_id>");
 ## API Reference
 - Collections
     - [list](https://github.com/tashes/FacesDB/wiki/list)
-    - [listCollectionDocuments]()
+    - [listCollectionDocuments](https://github.com/tashes/FacesDB/wiki/listcollectiondocuments)
     - [listCollectionIndexes]()
     - [deleteCollection]()
 - Documents
