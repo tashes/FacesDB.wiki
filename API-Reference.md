@@ -3,18 +3,18 @@
 - Collections
     - [list](#list)
     - [listCollectionDocuments](#listcollectiondocuments)
-    - [listCollectionIndexes](#listCollectionIndexes)
-    - [deleteCollection](#deleteCollection)
+    - [listCollectionIndexes](#listcollectionindexes)
+    - [deleteCollection](#deletecollection)
 - Documents
-    - [createDocument](#createDocument)
-    - [viewDocument](#viewDocument)
-    - [putDocument](#putDocument)
-    - [deleteDocument](#deleteDocument)
+    - [createDocument](#createdocument)
+    - [viewDocument](#viewdocument)
+    - [putDocument](#putdocument)
+    - [deleteDocument](#deletedocument)
 - Indexes
-    - [createIndex](#createIndex)
-    - [viewIndex](#viewIndex)
-    - [viewIndexConfig](#viewIndexConfig)
-    - [deleteIndex](#deleteIndex)
+    - [createIndex](#createindex)
+    - [viewIndex](#viewindex)
+    - [viewIndexConfig](#viewindexconfig)
+    - [deleteIndex](#deleteindex)
 
 
 ## list
@@ -85,3 +85,19 @@ _Required_
 
 ### Return Value
 Returns an array of index names that are present in the collection.
+
+## deleteCollection
+
+### Function Signature
+```
+deleteCollection(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+) -> <>
+```
+
+### collection
+The collection which is to be deleted.
+
+_Required_
