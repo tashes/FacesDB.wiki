@@ -1,7 +1,7 @@
 # API Reference
 
 - Collections
-    - [list](#list)
+    - [list](https://github.com/tashes/FacesDB/wiki/API-Reference#list)
     - [listCollectionDocuments](#listcollectiondocuments)
     - [listCollectionIndexes]()
     - [deleteCollection]()
