@@ -140,3 +140,33 @@ _Required_
 
 ### Return Value
 Returns the document object with the `_id` field.
+
+## viewDocument
+
+### Function Signature
+```
+viewDocument(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    document
+        @type('string')
+        @match(@raw('/^[0-9a-fA-F]{24}$/'))
+) -> <
+    @type('object')
+    @keys(
+        @type('string')
+    )
+>
+```
+
+### Args
+
+#### collection
+The collection where the document is situated.
+
+#### document
+The document id of the document in the collection.
+
+### Return Value
+Returns the document object with the `_id` field.
