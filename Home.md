@@ -66,6 +66,6 @@ console.log(doc);
 await deleteDocument("myCollection", "<document_id>");
 ```
 
-## Learn More
-
-For detailed information about each functionality and advanced configuration options, explore the rest of this documentation. We're excited for you to try FacesDB and look forward to your feedback!
+## API Reference
+- Collections
+    - [list]()
