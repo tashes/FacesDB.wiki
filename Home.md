@@ -1,4 +1,4 @@
-FacesDB Documentation
+# FacesDB Documentation
 
 Welcome to the FacesDB documentation! FacesDB is a local-first database solution designed to offer seamless data management and synchronization across various environments. Whether your application requires offline capabilities or efficient syncing with a central database, FacesDB provides the tools necessary for robust and user-friendly data handling.
 
