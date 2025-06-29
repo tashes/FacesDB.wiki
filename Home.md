@@ -66,4 +66,4 @@ console.log(doc);
 await deleteDocument("myCollection", "<document_id>");
 ```
 
-Find the full API Reference (here)[https://github.com/tashes/FacesDB/wiki/api-reference]
+Find the full API Reference [here](https://github.com/tashes/FacesDB/wiki/api-reference)
