@@ -1,20 +1,20 @@
 # API Reference
 
 - Collections
-    - [list](https://github.com/tashes/FacesDB/wiki/API-Reference#list)
+    - [list](#list)
     - [listCollectionDocuments](#listcollectiondocuments)
-    - [listCollectionIndexes]()
-    - [deleteCollection]()
+    - [listCollectionIndexes](#listCollectionIndexes)
+    - [deleteCollection](#deleteCollection)
 - Documents
-    - [createDocument]()
-    - [viewDocument]()
-    - [putDocument]()
-    - [deleteDocument]()
+    - [createDocument](#createDocument)
+    - [viewDocument](#viewDocument)
+    - [putDocument](#putDocument)
+    - [deleteDocument](#deleteDocument)
 - Indexes
-    - [createIndex]()
-    - [viewIndex]()
-    - [viewIndexConfig]()
-    - [deleteIndex]()
+    - [createIndex](#createIndex)
+    - [viewIndex](#viewIndex)
+    - [viewIndexConfig](#viewIndexConfig)
+    - [deleteIndex](#deleteIndex)
 
 
 ## list
