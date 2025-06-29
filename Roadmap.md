@@ -1,8 +1,9 @@
 # Roadmap
 
 Here are the functions that still need to be implemented:
-- Collections
-    - [createCollection](https://github.com/tashes/FacesDB/wiki/roadmap/#createcollection)
+- Indexes
+    - rankIndex
+    - searchIndex
 - Sync
     - [openSyncChannel](https://github.com/tashes/FacesDB/wiki/roadmap/#opensyncchannel)
     - [closeSyncChannel](https://github.com/tashes/FacesDB/wiki/roadmap/#closesyncchannel)
