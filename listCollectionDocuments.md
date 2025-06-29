@@ -19,6 +19,7 @@ listCollectionDocuments(
 
 ### collection
 The collection from which to list the documents.
+
 _Required_
 
 ## Return Value
