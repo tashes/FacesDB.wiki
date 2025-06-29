@@ -66,19 +66,4 @@ console.log(doc);
 await deleteDocument("myCollection", "<document_id>");
 ```
 
-## API Reference
-- Collections
-    - [list](https://github.com/tashes/FacesDB/wiki/list)
-    - [listCollectionDocuments](https://github.com/tashes/FacesDB/wiki/listcollectiondocuments)
-    - [listCollectionIndexes]()
-    - [deleteCollection]()
-- Documents
-    - [createDocument]()
-    - [viewDocument]()
-    - [putDocument]()
-    - [deleteDocument]()
-- Indexes
-    - [createIndex]()
-    - [viewIndex]()
-    - [viewIndexConfig]()
-    - [deleteIndex]()
+Find the full API Reference (here)[https://github.com/tashes/FacesDB/wiki/api-reference]
