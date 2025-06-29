@@ -77,6 +77,7 @@ listCollectionIndexes(
     )
 >
 ```
+### Args
 
 #### collection
 The collection from which to list the indexes.
@@ -97,7 +98,45 @@ deleteCollection(
 ) -> <>
 ```
 
-### collection
+### Args
+
+#### collection
 The collection which is to be deleted.
 
 _Required_
+
+## createDocument
+
+### Function Signature
+```
+createDocument(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    documentobj
+        @type('object')
+        @keys(
+            @type('string')
+        )
+) -> <
+    @type('object')
+    @keys(
+        @type('string')
+    )
+>
+```
+
+### Args
+
+#### collection
+The collection where the document is created.
+
+_Required_
+
+#### documentobj
+The object that is saved in the document (It's saved as JSON)
+
+_Required_
+
+### Return Value
+Returns the document object with the `_id` field.
