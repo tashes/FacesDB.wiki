@@ -294,6 +294,7 @@ viewIndex(
         @match(@raw('/^[a-z]{1,16}$/'))
     pageNumber
         @type('number')
+        @gte('0')
 ) -> <
     @type('array')
     @each(
@@ -315,7 +316,7 @@ The index name
 The collection where the index should be stored.
 
 #### pageNumber
-The page number of the index fetched. The page number will give the next `process.env.PAGESIZE` number of index entries.
+The page number of the index fetched. The page number will give the next `process.env.PAGESIZE` number of index entries. If the page number is `Infinity`, it will return the entire index.
 
 _Optional_
 
