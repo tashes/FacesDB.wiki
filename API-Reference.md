@@ -14,6 +14,7 @@
 - Indexes
     - [createIndex](#createindex)
     - [viewIndex](#viewindex)
+    - [searchIndex](#searchindex)
     - [viewIndexConfig](#viewindexconfig)
     - [deleteIndex](#deleteindex)
 
@@ -322,6 +323,51 @@ _Optional_
 
 ### Return Value
 An array of index entries at a page number.
+
+searchIndex
+
+### Function Signature
+```
+searchIndex(
+    index
+        @type('string')
+        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    fn 
+        @type('function')
+    pageNumber
+        @type('number')
+        @gte('0')
+) -> <
+    @type('array')
+    @each(
+        @type('object')
+        @keys(
+            @type('string')
+            @required(@raw('[ "_id" ]'))
+        )
+    )
+>
+```
+
+### Args
+
+#### index
+The index name to be searched.
+
+#### collection
+The collection from which the index is searched.
+
+#### fn
+A filter function that determines which documents to include in the search results. It should return `true` for documents that match the search criteria.
+
+#### pageNumber
+The page number indicating which part of the results to retrieve. If set to `Infinity`, it retrieves all matching documents without pagination.
+
+### Return Value
+Returns an array of documents that match the search criteria, as determined by the supplied filter function `fn`. Each document will contain an `_id` field.
 
 ## viewIndexConfig
 
