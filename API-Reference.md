@@ -324,7 +324,7 @@ _Optional_
 ### Return Value
 An array of index entries at a page number.
 
-searchIndex
+## searchIndex
 
 ### Function Signature
 ```
@@ -365,6 +365,8 @@ A filter function that determines which documents to include in the search resul
 
 #### pageNumber
 The page number indicating which part of the results to retrieve. If set to `Infinity`, it retrieves all matching documents without pagination.
+
+_Optional_
 
 ### Return Value
 Returns an array of documents that match the search criteria, as determined by the supplied filter function `fn`. Each document will contain an `_id` field.
