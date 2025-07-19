@@ -11,6 +11,10 @@
     - [viewDocument](#viewdocument)
     - [putDocument](#putdocument)
     - [deleteDocument](#deletedocument)
+- Buckets
+    - [saveInBucket](#saveinbucket)
+    - [viewInBucket](#viewinbucket)
+    - [deleteFromBucket] (#deletefrombucket)
 - Indexes
     - [createIndex](#createindex)
     - [viewIndex](#viewindex)
@@ -248,6 +252,82 @@ The collection where the document is stored
 
 #### document
 The document ID of the document to be deleted
+
+## saveInBucket
+
+### Function Signature
+```
+saveInBucket(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    object
+        @type(@not(@raw('undefined')))
+) -> <
+    @type('string')
+    @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
+>
+```
+
+### Args
+
+#### collection
+The collection where the object is to be stored
+
+#### object
+The object to be stored in the bucket. It can be anything except for undefined, null or NaN.
+
+### Return Value
+This function returns the id of the object stored in the bucket.
+
+## viewInBucket
+
+### Function Signature
+```
+viewInBucket(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    id
+        @type('string')
+        @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
+) -> <
+    @type(@not(@raw('undefined')))
+>
+```
+
+### Args
+
+#### collection
+The collection where the object is stored
+
+#### id
+the id of the object stored in the bucket.
+
+### Return Value
+The object stored in the bucket.
+
+## deleteFromBucket
+
+### Function Signature
+```
+deleteFromBucket(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/'))
+    id
+        @type('string')
+        @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
+) -> <>
+```
+
+### Args
+
+#### collection
+The collection where the object is stored
+
+#### id
+the id of the object stored in the bucket.
 
 ## createIndex
 
