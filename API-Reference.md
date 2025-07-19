@@ -14,7 +14,7 @@
 - Buckets
     - [saveInBucket](#saveinbucket)
     - [viewInBucket](#viewinbucket)
-    - [deleteFromBucket] (#deletefrombucket)
+    - [deleteFromBucket](#deletefrombucket)
 - Indexes
     - [createIndex](#createindex)
     - [viewIndex](#viewindex)
