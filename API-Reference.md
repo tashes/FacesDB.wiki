@@ -161,7 +161,7 @@ The object that is saved in the document (It's saved as JSON)
 _Required_
 
 ### Return Value
-Returns the document object with the `_id` field.
+Returns the document object with the `_id` field. The `_id` is generated.
 
 ## viewDocument
 
