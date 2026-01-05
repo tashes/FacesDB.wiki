@@ -6,6 +6,7 @@
     - [listCollectionDocuments](#listcollectiondocuments)
     - [listCollectionIndexes](#listcollectionindexes)
     - [deleteCollection](#deletecollection)
+    - [migrate](#migrate)
 - Documents
     - [createDocument](#createdocument)
     - [viewDocument](#viewdocument)
@@ -126,6 +127,47 @@ deleteCollection(
 The collection which is to be deleted.
 
 _Required_
+
+## migrate
+
+### Function Signature
+```
+migrate(
+    collection
+        @type('string')
+        @match(@raw('/^[a-z]{1,16}$/')),
+    transform
+        @type('function')
+        @returns(
+            @type('object')
+            @prop('_id', @type('string'))
+        )
+) -> <
+    @type('object')
+    @prop('migrated', @type('number'))
+    @prop('changed', @type('number'))
+>
+```
+
+### Args
+
+#### collection
+Name of the collection whose documents should be migrated.
+
+_Required_
+
+#### transform
+A callback that receives each document object. It must return a new object containing the same _id. Returning an identical document skips any write for that record.
+
+_Required_
+
+### Return Value
+Resolves with { migrated, changed }, where migrated is the total number of documents processed and changed counts how many were actually rewritten.
+
+### Notes
+- Documents are processed sequentially for small collections and with bounded concurrency for collections over 1000 items.
+- Changes are transactional: each updated document is staged in a hidden temporary folder, originals are backed up, and everything is swapped atomically. Any error restores the previous state and surfaces the failure to the caller.
+- Indexes are rebuilt once after all document updates succeed so they reflect the new document shapes
 
 ## createDocument
 
