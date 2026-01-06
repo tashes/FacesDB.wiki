@@ -22,6 +22,11 @@
     - [searchIndex](#searchindex)
     - [viewIndexConfig](#viewindexconfig)
     - [deleteIndex](#deleteindex)
+- KV Stores
+    - [setKV](#setkv)
+    - [getKV](#getkv)
+    - [deleteKV](#deletekv)
+    - [hasKV](#haskv)
 
 
 ## list
@@ -547,3 +552,106 @@ The index name to be deleted.
 
 #### collection
 The collection where the index is stored.
+
+## setKV
+
+### Function Signature
+```
+setKV(
+    key
+        @type('string')
+        @minLength(1),
+    value
+        @type('json')
+) -> <
+    @type('json')
+>
+```
+
+### Args
+
+**key**
+Unique identifier for the entry. Blank strings and null/undefined values are rejected.
+
+_Required_
+
+**value**
+Any JSON-serializable payload (objects, arrays, primitives, or null). Values are deep-cloned before storage to keep callers from mutating the in-memory copy.
+
+_Required_
+
+### Return Value
+Resolves with a deep clone of the value that was stored. All data is persisted to the FacesDB data root under env("FS")/.kvstore.
+
+## getKV
+
+### Function Signature
+```
+getKV(
+    key
+        @type('string')
+        @minLength(1)
+) -> <
+    @type('union')
+    @options(
+        @type('json'),
+        @type('undefined')
+    )
+>
+```
+
+### Args
+
+**key**
+Identifier to look up.
+
+_Required_
+
+### Return Value
+If present, returns a deep-cloned copy of the stored JSON payload so callers can mutate it safely. Resolves with undefined when the key does not exist.
+
+## deleteKV
+
+### Function Signature
+```
+deleteKV(
+    key
+        @type('string')
+        @minLength(1)
+) -> <
+    @type('boolean')
+>
+```
+
+### Args
+
+**key**
+Identifier of the record to remove.
+
+_Required_
+
+### Return Value
+Resolves with true when the key existed and was deleted, otherwise false. Deletions are immediately flushed to env("FS")/.kvstore.
+
+## hasKV
+
+### Function Signature
+```
+hasKV(
+    key
+        @type('string')
+        @minLength(1)
+) -> <
+    @type('boolean')
+>
+```
+
+### Args
+
+**key**
+Identifier to check.
+
+_Required_
+
+### Return Value
+Returns true if the key is present in the in-memory Map (and therefore in the persisted .kvstore file), else false.
