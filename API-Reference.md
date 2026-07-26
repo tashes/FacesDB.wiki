@@ -1,657 +1,470 @@
-# API Reference
+# API reference
 
-- Collections
-    - [list](#list)
-    - [createCollection](#createcollection)
-    - [listCollectionDocuments](#listcollectiondocuments)
-    - [listCollectionIndexes](#listcollectionindexes)
-    - [deleteCollection](#deletecollection)
-    - [migrate](#migrate)
-- Documents
-    - [createDocument](#createdocument)
-    - [viewDocument](#viewdocument)
-    - [putDocument](#putdocument)
-    - [deleteDocument](#deletedocument)
-- Buckets
-    - [saveInBucket](#saveinbucket)
-    - [viewInBucket](#viewinbucket)
-    - [deleteFromBucket](#deletefrombucket)
-- Indexes
-    - [createIndex](#createindex)
-    - [viewIndex](#viewindex)
-    - [searchIndex](#searchindex)
-    - [viewIndexConfig](#viewindexconfig)
-    - [deleteIndex](#deleteindex)
-- KV Stores
-    - [setKV](#setkv)
-    - [getKV](#getkv)
-    - [deleteKV](#deletekv)
-    - [hasKV](#haskv)
+This page documents the public API exported by FacesDB 1.0.0. Every function is asynchronous
+unless its signature says otherwise.
 
+## Contents
 
-## list
+- [Collections](#collections)
+- [Documents](#documents)
+- [Buckets](#buckets)
+- [Indexes](#indexes)
+- [Index maintenance](#index-maintenance)
+- [KV cache](#kv-cache)
+- [Lock diagnostics](#lock-diagnostics)
 
-### Function Signature
+## Collections
 
-```
-list() -> <
-    @type('array')
-    @each(
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    )
->
+### `list()`
+
+```ts
+list(): Promise<string[]>
 ```
 
-### Return Value
-It returns a list of all the collections currently in the directory.
+Lists collection directories in the configured FacesDB root. Internal `.locks` and
+`.kvstore-cache` directories are excluded.
 
-## createCollection
+### `createCollection(collection)`
 
-### Function Signature
-```
-createCollection(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <>
+```ts
+createCollection(collection: string): Promise<void>
 ```
 
-### Args
+Creates a collection and its bucket directory. It rejects if the collection already exists.
 
-#### collection
-The name of the collection
+### `listCollectionDocuments(collection)`
 
-## listCollectionDocuments
-
-### Function Signature
-```
-listCollectionDocuments(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <
-    @type('array')
-    @each(
-        @type('string')
-        @match(@raw('/^[0-9a-fA-F]{24}$/'))
-    )
->
+```ts
+listCollectionDocuments(collection: string): Promise<string[]>
 ```
 
-### Args
+Lists the document IDs currently present in a collection.
 
-#### collection
-The collection from which to list the documents.
+### `listCollectionIndexes(collection)`
 
-_Required_
-
-### Return Value
-Returns an array of document ids that are present in the collection.
-
-## listCollectionIndexes
-
-### Function Signature
-```
-listCollectionIndexes(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <
-    @type('array')
-    @each(
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    )
->
-```
-### Args
-
-#### collection
-The collection from which to list the indexes.
-
-_Required_
-
-### Return Value
-Returns an array of index names that are present in the collection.
-
-## deleteCollection
-
-### Function Signature
-```
-deleteCollection(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <>
+```ts
+listCollectionIndexes(collection: string): Promise<string[]>
 ```
 
-### Args
+Lists published indexes. On an older database, the first call calculates a hidden index
+catalogue; later calls use that catalogue instead of scanning every document filename.
 
-#### collection
-The collection which is to be deleted.
+### `deleteCollection(collection)`
 
-_Required_
-
-## migrate
-
-### Function Signature
-```
-migrate(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/')),
-    transform
-        @type('function')
-        @returns(
-            @type('object')
-            @prop('_id', @type('string'))
-        )
-) -> <
-    @type('object')
-    @prop('migrated', @type('number'))
-    @prop('changed', @type('number'))
->
+```ts
+deleteCollection(collection: string): Promise<void>
 ```
 
-### Args
+Exclusively locks and recursively deletes the collection. File deletion uses bounded
+concurrency, but removing very large numbers of individual files can still be expensive.
 
-#### collection
-Name of the collection whose documents should be migrated.
+### `migrate(collection, transform)`
 
-_Required_
-
-#### transform
-A callback that receives each document object. It must return a new object containing the same _id. Returning an identical document skips any write for that record.
-
-_Required_
-
-### Return Value
-Resolves with { migrated, changed }, where migrated is the total number of documents processed and changed counts how many were actually rewritten.
-
-### Notes
-- Documents are processed sequentially for small collections and with bounded concurrency for collections over 1000 items.
-- Changes are transactional: each updated document is staged in a hidden temporary folder, originals are backed up, and everything is swapped atomically. Any error restores the previous state and surfaces the failure to the caller.
-- Indexes are rebuilt once after all document updates succeed so they reflect the new document shapes
-
-## createDocument
-
-### Function Signature
-```
-createDocument(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    documentobj
-        @type('object')
-        @keys(
-            @type('string')
-        )
-) -> <
-    @type('object')
-    @keys(
-        @type('string')
-    )
->
+```ts
+migrate<T>(
+  collection: string,
+  transform: (document: T & { _id: string }) =>
+    T & { _id: string } | Promise<T & { _id: string }>,
+): Promise<{ migrated: number; changed: number }>
 ```
 
-### Args
+Transforms the schema of every document. The returned object must contain the original `_id`.
+Changed documents are staged before the commit, concurrent changes are detected, and indexes
+are rebuilt after publication. Back up large collections first. This API changes document
+schemas; it is **not** required when upgrading FacesDB itself.
 
-#### collection
-The collection where the document is created.
+## Documents
 
-_Required_
+### `createDocument(collection, document)`
 
-#### documentobj
-The object that is saved in the document (It's saved as JSON)
-
-_Required_
-
-### Return Value
-Returns the document object with the `_id` field. The `_id` is generated.
-
-## viewDocument
-
-### Function Signature
-```
-viewDocument(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    document
-        @type('string')
-        @match(@raw('/^[0-9a-fA-F]{24}$/'))
-) -> <
-    @type('object')
-    @keys(
-        @type('string')
-    )
->
+```ts
+createDocument<T extends object>(
+  collection: string,
+  document: T,
+): Promise<T & { _id: string }>
 ```
 
-### Args
+Clones and stores a JSON-serializable document, assigns `_id`, and appends the corresponding
+entries to existing index update journals.
 
-#### collection
-The collection where the document is situated.
+### `viewDocument(collection, id)`
 
-#### document
-The document id of the document in the collection.
-
-### Return Value
-Returns the document object with the `_id` field.
-
-## putDocument
-
-### Function Signature
-```
-putDocument(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    document
-        @type('string')
-        @match(@raw('/^[0-9a-fA-F]{24}$/'))
-    documentobj
-        @type('object')
-        @keys(
-            @type('string')
-        )
-) -> <
-    @type('object')
-    @keys(
-        @type('string')
-    )
->
+```ts
+viewDocument<T>(collection: string, id: string): Promise<T & { _id: string }>
 ```
 
-### Args
+Returns the document after waiting for a writer holding that document's lock.
 
-#### collection
-The collection where this document is stored
+### `putDocument(collection, id, replacement)`
 
-#### document
-The document ID of the document to be updated
-
-#### documentobj
-The object to replace the currently saved document
-
-### Return Value
-Returns the document object with the _id field.
-
-## deleteDocument
-
-### Function Signature
-```
-deleteDocument(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    document
-        @type('string')
-        @match(@raw('/^[0-9a-fA-F]{24}$/'))
-) -> <>
+```ts
+putDocument<T extends object>(
+  collection: string,
+  id: string,
+  replacement: T,
+): Promise<T & { _id: string }>
 ```
 
-### Args
+Atomically replaces an existing document and records its new index revisions. `_id` is set from
+the `id` argument. This is a last-write-wins replacement; use `updateDocument` for an atomic
+read-modify-write.
 
-#### collection
-The collection where the document is stored
+### `updateDocument(collection, id, updater)`
 
-#### document
-The document ID of the document to be deleted
-
-## saveInBucket
-
-### Function Signature
-```
-saveInBucket(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    object
-        @type(@not(@raw('undefined')))
-) -> <
-    @type('string')
-    @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
->
+```ts
+updateDocument<T extends object>(
+  collection: string,
+  id: string,
+  updater: (current: T & { _id: string }) => T,
+): Promise<T & { _id: string }>
 ```
 
-### Args
+Locks the document, reads its current value, calls `updater`, validates the result, and publishes
+the document and index revisions before unlocking. The callback must be synchronous and quick.
+Calculate expensive inputs before calling this function.
 
-#### collection
-The collection where the object is to be stored
-
-#### object
-The object to be stored in the bucket. It can be anything except for undefined, null or NaN.
-
-### Return Value
-This function returns the id of the object stored in the bucket.
-
-## viewInBucket
-
-### Function Signature
-```
-viewInBucket(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    id
-        @type('string')
-        @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
-) -> <
-    @type(@not(@raw('undefined')))
->
+```js
+await updateDocument("articles", id, (article) => ({
+  ...article,
+  views: (article.views ?? 0) + 1,
+}))
 ```
 
-### Args
+### `deleteDocument(collection, id)`
 
-#### collection
-The collection where the object is stored
-
-#### id
-the id of the object stored in the bucket.
-
-### Return Value
-The object stored in the bucket.
-
-## deleteFromBucket
-
-### Function Signature
-```
-deleteFromBucket(
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    id
-        @type('string')
-        @match(@raw('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/'))
-) -> <>
+```ts
+deleteDocument(collection: string, id: string): Promise<void>
 ```
 
-### Args
+Deletes the document and appends tombstones to affected index journals. Physical index cleanup
+happens during compaction.
 
-#### collection
-The collection where the object is stored
+## Buckets
 
-#### id
-the id of the object stored in the bucket.
+Buckets store Node.js file data under a generated UUID. Bucket operations use collection- and
+bucket-level locks.
 
-## createIndex
+### `saveToBucket(collection, value)`
 
-### Function Signature
+```ts
+saveToBucket(collection: string, value: unknown): Promise<string>
 ```
+
+Stores a value accepted by Node's `writeFileSync`—normally a string, `Buffer`, typed array, or
+`DataView`—and returns its UUID. `undefined`, `null`, `NaN`, and other rejected falsy values cannot
+be stored; `0` passes FacesDB validation but is not directly writable by Node's file API.
+
+### `viewInBucket(collection, id)`
+
+```ts
+viewInBucket<T = unknown>(collection: string, id: string): Promise<T>
+```
+
+Reads and returns the bucket entry as a Node.js `Buffer`.
+
+### `deleteFromBucket(collection, id)`
+
+```ts
+deleteFromBucket(collection: string, id: string): Promise<void>
+```
+
+Deletes the bucket entry if it exists.
+
+## Indexes
+
+Index names are 1–16 letters or underscores. An index entry always contains `_id` plus every
+field named by its configuration.
+
+### `createIndex(index, config, collection)`
+
+```ts
 createIndex(
-    index
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    config
-        @type('object')
-        @keys(
-            @type('string')
-        )
-        @values(
-            @type('boolean')
-        )
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <>
+  index: string,
+  config: Record<string, boolean>,
+  collection: string,
+): Promise<void>
 ```
 
-### Args
+Builds an index from every document. A `true` field is required: documents missing it are
+excluded. A `false` field is optional but is still copied into entries. Reads are bounded and
+concurrent; document mutations made during the build are reconciled before publication.
 
-#### Index
-The index name
-
-#### config
-The config of the index. The object is the property name and the boolean representing if the property is required to be defined or not. All the properties in the config will be put into the index.
-
-#### collection
-The collection where the index should be stored.
-
-## viewIndex
-
-### Function Signature
-```
-viewIndex(
-    index
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    pageNumber
-        @type('number')
-        @gte('0')
-) -> <
-    @type('array')
-    @each(
-        @type('object')
-        @keys(
-            @type('string')
-            @required(@raw('[ "_id" ]'))
-        )
-    )
->
+```js
+await createIndex("published", {
+  published: true,
+  title: false,
+  createdAt: false,
+}, "articles")
 ```
 
-### Args
+### `viewIndex(index, collection, pageNumber = 0)`
 
-#### index
-The index name
-
-#### collection
-The collection where the index should be stored.
-
-#### pageNumber
-The page number of the index fetched. The page number will give the next `process.env.PAGESIZE` number of index entries. If the page number is `Infinity`, it will return the entire index.
-
-_Optional_
-
-### Return Value
-An array of index entries at a page number.
-
-## searchIndex
-
-### Function Signature
+```ts
+viewIndex(index: string, collection: string, pageNumber?: number): Promise<object[]>
 ```
+
+Returns one `PAGESIZE` page in current index order. Pass `Infinity` to read the complete logical
+index. Normal pages use calculated byte offsets when the base has no pending updates.
+
+### `searchIndex(index, collection, predicate, pageNumber = 0)`
+
+```ts
 searchIndex(
-    index
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-    fn 
-        @type('function')
-    pageNumber
-        @type('number')
-        @gte('0')
-) -> <
-    @type('array')
-    @each(
-        @type('object')
-        @keys(
-            @type('string')
-            @required(@raw('[ "_id" ]'))
-        )
-    )
+  index: string,
+  collection: string,
+  predicate: (entry: object) => boolean,
+  pageNumber?: number,
+): Promise<object[]>
+```
+
+Scans the logical index and returns matching entries. Pass `Infinity` to collect all matches.
+The predicate is synchronous; search is linear in the number of entries inspected.
+
+### `findIndexEntry(index, collection, documentId)`
+
+```ts
+findIndexEntry<T>(
+  index: string,
+  collection: string,
+  documentId: string,
+): Promise<T | undefined>
+```
+
+Finds one entry by document ID using the calculated lookup plus pending updates. Returns
+`undefined` if the document is absent from the logical index.
+
+### `rankIndex(index, collection, sorter, exclusion?)`
+
+```ts
+rankIndex<T>(
+  index: string,
+  collection: string,
+  sorter: (left: T, right: T) => number,
+  exclusion?: (entry: T) => boolean,
+): Promise<void>
+```
+
+Filters and stable-sorts the complete index using bounded external-sort runs, then atomically
+publishes the result. Equal comparisons retain their original order. Callback or write failures
+leave the published source unchanged.
+
+```js
+await rankIndex(
+  "published",
+  "articles",
+  (a, b) => b.createdAt - a.createdAt,
+  (entry) => entry.hidden === true,
+)
+```
+
+### `viewIndexConfig(index, collection)`
+
+```ts
+viewIndexConfig(index: string, collection: string): Promise<Record<string, boolean>>
+```
+
+Returns the index configuration.
+
+### `deleteIndex(index, collection)`
+
+```ts
+deleteIndex(index: string, collection: string): Promise<void>
+```
+
+Deletes the configuration, JSONL source, update journals, and calculated sidecars.
+
+## Index maintenance
+
+### `compactIndex(index, collection)`
+
+```ts
+compactIndex(index: string, collection: string): Promise<boolean>
+```
+
+Rotates pending updates, merges them with the base, rebuilds calculated sidecars, and atomically
+publishes the replacement. Returns `true` when work was performed and `false` when no updates
+needed compaction.
+
+### `configureMaintenance(options = {})`
+
+```ts
+configureMaintenance(options?: {
+  intervalMs?: number
+  updateLimitBytes?: number
+  staleRatio?: number
+  minimumUpdateRecords?: number
+}): void
+```
+
+Configures the in-library maintenance worker. Defaults are 30 seconds, 64 MiB, a 10% stale
+ratio, and at least 1,000 update records.
+
+### `ensureMaintenanceWorker()`
+
+```ts
+ensureMaintenanceWorker(): Worker | undefined
+```
+
+Starts the unreferenced maintenance worker if allowed and not already running. Indexed writes do
+this automatically, so applications rarely need to call it.
+
+### `runMaintenance(options = {})`
+
+```ts
+runMaintenance(options?: MaintenanceOptions & { force?: boolean }): Promise<
+  Array<{ collection: string; index: string }>
 >
 ```
 
-### Args
+Checks every collection and returns the indexes compacted by this run. `{ force: true }` compacts
+every index that has pending updates.
 
-#### index
-The index name to be searched.
+### `stopMaintenance()`
 
-#### collection
-The collection from which the index is searched.
-
-#### fn
-A filter function that determines which documents to include in the search results. It should return `true` for documents that match the search criteria.
-
-#### pageNumber
-The page number indicating which part of the results to retrieve. If set to `Infinity`, it retrieves all matching documents without pagination.
-
-_Optional_
-
-### Return Value
-Returns an array of documents that match the search criteria, as determined by the supplied filter function `fn`. Each document will contain an `_id` field.
-
-## viewIndexConfig
-
-### Function Signature
-```
-viewIndexConfig(
-    index
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <
-    @type('object')
-    @keys(
-        @type('string')
-    )
-    @values(
-        @type('boolean')
-    )
->
+```ts
+stopMaintenance(): Promise<void>
 ```
 
-### Args
+Stops this process's worker. This is mainly useful for controlled shutdowns and tests.
 
-#### index
-The index name.
+## KV cache
 
-#### collection
-The collection name where the index is stored.
+All KV operations accept an optional options object:
 
-### Return Value
-Returns the config of the index.
-
-## deleteIndex
-
-### Function Signature
-```
-deleteIndex(
-    index
-        @type('string')
-        @match(@raw('/^[a-zA-Z_]{1,16}$/'))
-    collection
-        @type('string')
-        @match(@raw('/^[a-z]{1,16}$/'))
-) -> <>
+```ts
+interface KVOptions {
+  priority?: "foreground" | "normal" | "background" // diagnostics only
+  timeoutMs?: number                                  // default 30,000
+  namespace?: string                                  // diagnostics only
+  durability?: "buffered" | "sync"                  // default buffered
+}
 ```
 
-### Args
+Keys are converted to non-empty strings. Values must be JSON-serializable and are defensively
+cloned. See [KV Cache](KV-Cache) for persistence and batch semantics.
 
-#### index
-The index name to be deleted.
+### `setKV(key, value, options?)`
 
-#### collection
-The collection where the index is stored.
-
-## setKV
-
-### Function Signature
-```
-setKV(
-    key
-        @type('string')
-        @minLength(1),
-    value
-        @type('json')
-) -> <
-    @type('json')
->
+```ts
+setKV<T>(key: string, value: T, options?: KVOptions): Promise<T>
 ```
 
-### Args
+Sets one key and returns a clone of the stored value.
 
-**key**
-Unique identifier for the entry. Blank strings and null/undefined values are rejected.
+### `setManyKV(entries, options?)`
 
-_Required_
-
-**value**
-Any JSON-serializable payload (objects, arrays, primitives, or null). Values are deep-cloned before storage to keep callers from mutating the in-memory copy.
-
-_Required_
-
-### Return Value
-Resolves with a deep clone of the value that was stored. All data is persisted to the FacesDB data root under env("FS")/.kvstore.
-
-## getKV
-
-### Function Signature
-```
-getKV(
-    key
-        @type('string')
-        @minLength(1)
-) -> <
-    @type('union')
-    @options(
-        @type('json'),
-        @type('undefined')
-    )
->
+```ts
+setManyKV<T>(entries: Array<readonly [string, T]>, options?: KVOptions): Promise<T[]>
 ```
 
-### Args
+Validates the complete input before writing and returns cloned values in input order. Duplicate
+keys are applied in order, so the last value remains stored. Empty input returns `[]`.
 
-**key**
-Identifier to look up.
+### `getKV(key, options?)` and `getManyKV(keys, options?)`
 
-_Required_
-
-### Return Value
-If present, returns a deep-cloned copy of the stored JSON payload so callers can mutate it safely. Resolves with undefined when the key does not exist.
-
-## deleteKV
-
-### Function Signature
-```
-deleteKV(
-    key
-        @type('string')
-        @minLength(1)
-) -> <
-    @type('boolean')
->
+```ts
+getKV<T>(key: string, options?: KVOptions): Promise<T | undefined>
+getManyKV<T>(keys: string[], options?: KVOptions): Promise<Array<T | undefined>>
 ```
 
-### Args
+Reads cloned values. Batch results align with the input, including duplicates and missing keys.
+Reads wait behind a writer for the same key but not writers for unrelated keys.
 
-**key**
-Identifier of the record to remove.
+### `hasKV(key, options?)` and `hasManyKV(keys, options?)`
 
-_Required_
-
-### Return Value
-Resolves with true when the key existed and was deleted, otherwise false. Deletions are immediately flushed to env("FS")/.kvstore.
-
-## hasKV
-
-### Function Signature
-```
-hasKV(
-    key
-        @type('string')
-        @minLength(1)
-) -> <
-    @type('boolean')
->
+```ts
+hasKV(key: string, options?: KVOptions): Promise<boolean>
+hasManyKV(keys: string[], options?: KVOptions): Promise<boolean[]>
 ```
 
-### Args
+Tests logical presence. Batch results align with the input.
 
-**key**
-Identifier to check.
+### `deleteKV(key, options?)` and `deleteManyKV(keys, options?)`
 
-_Required_
+```ts
+deleteKV(key: string, options?: KVOptions): Promise<boolean>
+deleteManyKV(keys: string[], options?: KVOptions): Promise<boolean[]>
+```
 
-### Return Value
-Returns true if the key is present in the in-memory Map (and therefore in the persisted .kvstore file), else false.
+Returns whether each key existed. Deletions append cache tombstones; compaction later removes
+obsolete records.
+
+### `updateKV(key, updater, options?)`
+
+```ts
+updateKV<T>(
+  key: string,
+  updater: (current: T | undefined) => T,
+  options?: KVOptions,
+): Promise<T>
+```
+
+Performs an atomic read-modify-write while holding the key's exclusive lock. The callback must be
+synchronous and quick.
+
+### `getVersionedKV(key, options?)`
+
+```ts
+getVersionedKV<T>(key: string, options?: KVOptions): Promise<{
+  value: T | undefined
+  revision: number
+}>
+```
+
+Returns a cloned value and its revision. A missing key has revision `0` unless a prior tombstone
+provides a later revision.
+
+### `compareAndSetKV(key, expectedRevision, value, options?)`
+
+```ts
+compareAndSetKV<T>(
+  key: string,
+  expectedRevision: number,
+  value: T,
+  options?: KVOptions,
+): Promise<boolean>
+```
+
+Stores the value only when the current revision equals `expectedRevision`. This lets expensive
+work happen outside the lock and rejects stale results.
+
+### `importManyKV(entries, options?)`
+
+```ts
+importManyKV<T>(
+  entries: Iterable<readonly [string, T]> | AsyncIterable<readonly [string, T]>,
+  options?: KVOptions & { batchSize?: number },
+): Promise<{ count: number; batches: number }>
+```
+
+Imports very large streams in bounded batches. `batchSize` defaults to 10,000 and must be between
+1 and 100,000. Completed batches are not rolled back if a later input or persistence error occurs.
+
+## Lock diagnostics
+
+### `observeKVLocks(listener)`
+
+```ts
+observeKVLocks(listener: (event: LockEvent) => void): () => void
+```
+
+Observes KV lock events and returns an unsubscribe function.
+
+### `observeResourceLocks(listener)`
+
+```ts
+observeResourceLocks(listener: (event: LockEvent) => void): () => void
+```
+
+Observes document, index, collection, bucket, and KV resource events. Events are `queued`,
+`acquired`, `released`, or `timeout`. They contain SHA-256 hashes rather than raw keys or values.
+Listener exceptions are isolated from database operations.
+
+```js
+const unsubscribe = observeKVLocks((event) => {
+  console.log(event.type, event.keyHash, event.waitMs)
+})
+
+// ...operations...
+unsubscribe()
+```

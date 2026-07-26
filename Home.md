@@ -1,69 +1,54 @@
-# FacesDB Documentation
+# FacesDB 1.0 documentation
 
-Welcome to the FacesDB documentation! FacesDB is a local-first database solution designed to offer seamless data management and synchronization across various environments. Whether your application requires offline capabilities or efficient syncing with a central database, FacesDB provides the tools necessary for robust and user-friendly data handling.
+FacesDB is a local-first, filesystem-backed database for Node.js. Documents and indexes use
+human-readable JSON and JSONL source files, making the authoritative data easy to inspect,
+back up, and replicate with tools such as Git. Rebuildable binary sidecars accelerate index
+access without replacing those source files.
 
-## Key Concepts
+Version 1.0 adds cross-process resource locking, append-only index updates, automatic index
+maintenance, ranked indexes, atomic read-modify-write operations, and a persistent rebuildable
+KV cache.
 
-### Local-First Design
-
-FacesDB prioritizes local storage, ensuring that your application runs efficiently regardless of network conditions. This approach allows your application to function smoothly without constant internet connectivity, making it ideal for scenarios where offline access is a priority.
-
-### Synchronization
-
-One of the core features of FacesDB is its efficient synchronization mechanism. When network connectivity is re-established, FacesDB automatically syncs local data with the central database, maintaining consistency and integrity across all devices and platforms.
-
-### User-Friendly API
-
-FacesDB provides a straightforward API designed to simplify common database operations. With intuitive functions to create, update, view, and delete documents, developers can focus on building their applications without worrying about complex database interactions.
-
-## Getting Started
-
-### Installation
-
-To start using FacesDB in your project, install it via npm:
+## Install
 
 ```bash
-npm install facesdb
+npm install facesdb@1
 ```
 
-### Basic Usage
+FacesDB supports ESM and CommonJS:
 
-Begin by importing FacesDB functions into your project:
+```js
+import { createCollection, createDocument, viewDocument } from "facesdb"
 
-```javascript
-import { createCollection, createDocument, putDocument, viewDocument, deleteDocument } from "facesdb";
+// CommonJS:
+// const { createCollection, createDocument, viewDocument } = require("facesdb")
+
+await createCollection("articles")
+const article = await createDocument("articles", {
+  title: "A local-first database",
+  published: true,
+})
+console.log(await viewDocument("articles", article._id))
 ```
 
-#### Create a Collection
+Collection names are 1–16 lowercase letters. Document IDs are generated 24-character
+hexadecimal strings.
 
-```javascript
-await createCollection("myCollection");
-```
+## Where to go next
 
-#### Create a Document
+- [Complete API reference](API-Reference)
+- [Indexes and automatic maintenance](Indexes-and-Maintenance)
+- [KV cache](KV-Cache)
+- [Concurrency and atomicity](Concurrency-and-Atomicity)
+- [Storage layout and Git](Storage-and-Git)
+- [Upgrading from pre-1.0 releases](Upgrading-to-1.0)
+- [Environment variables](Environment-Variables)
 
-```javascript
-const doc = await createDocument("myCollection", { item: "value" });
-console.log(doc);
-```
+## Important model
 
-#### Update a Document
+Documents are authoritative long-term data. Indexes are derived views of those documents. The
+KV system is a restart-persistent cache for values that can be rebuilt; it is not intended to be
+the sole long-term source of truth.
 
-```javascript
-await putDocument("myCollection", "<document_id>", { newItem: "newValue" });
-```
-
-#### View a Document
-
-```javascript
-const doc = await viewDocument("myCollection", "<document_id>");
-console.log(doc);
-```
-
-#### Delete a Document
-
-```javascript
-await deleteDocument("myCollection", "<document_id>");
-```
-
-Find the full API Reference [here](https://github.com/tashes/FacesDB/wiki/api-reference)
+All public operations return promises. FacesDB coordinates processes that share a **local
+filesystem on one host**. Network filesystems are outside the locking guarantee.

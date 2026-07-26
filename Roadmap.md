@@ -1,19 +1,14 @@
 # Roadmap
 
-Here are the functions that still need to be implemented:
-- Indexes
-    - rankIndex
-- Sync
-    - [openSyncChannel](https://github.com/tashes/FacesDB/wiki/roadmap/#opensyncchannel)
-    - [closeSyncChannel](https://github.com/tashes/FacesDB/wiki/roadmap/#closesyncchannel)
-    - [syncCollection](https://github.com/tashes/FacesDB/wiki/roadmap/#synccollection)
-- Buckets
-    - [replaceInBucket](https://github.com/tashes/FacesDB/wiki/roadmap/#replaceinbucket)
+FacesDB 1.0 includes ranked indexes, calculated index sidecars, automatic compaction,
+cross-process locks, atomic document updates, and a persistent rebuildable KV cache.
 
-## openSyncChannel
+Potential future work:
 
-## closeSyncChannel
+- First-class Git replication and conflict-resolution workflows
+- Sync-channel APIs
+- Bucket replacement APIs
+- Dedicated offline upgrade/prewarming command
+- Additional bulk document APIs
 
-## syncCollection
-
-## replaceInBucket
+Roadmap items are proposals, not commitments or currently exported APIs.
